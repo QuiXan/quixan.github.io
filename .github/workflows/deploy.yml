@@ -49,7 +49,7 @@ permissions:
 
 env:
   # TODO: 替换为你的内容仓。
-  CONTENT_REPOSITORY: OWNER/shirone-content
+  CONTENT_REPOSITORY: QuiXan/shirone-raw
   CONTENT_WORKING_COPY: .content-src
 
 jobs:
@@ -207,12 +207,12 @@ jobs:
 
       # 变体 B：GitHub Pages（需要把顶层 permissions 改为
       # `contents: read` + `pages: write` + `id-token: write`，并配置 environment）
-      # - name: Upload Pages artifact
-      #   uses: actions/upload-pages-artifact@<pinned-sha>
-      #   with:
-      #     path: dist
-      # - name: Deploy to Pages
-      #   uses: actions/deploy-pages@<pinned-sha>
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@<pinned-sha>
+        with:
+          path: dist
+      - name: Deploy to Pages
+        uses: actions/deploy-pages@<pinned-sha>
 
       # 变体 C：自有服务器（rsync over SSH）
       # - name: Deploy to server
