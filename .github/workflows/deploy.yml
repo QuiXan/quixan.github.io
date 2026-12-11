@@ -41,6 +41,8 @@ concurrency:
 
 permissions:
   contents: read
+  # 等待 Pages artifact 出现在本次 run 的 artifact 列表里（deploy-pages 只查一次）。
+  actions: read
   # GitHub Pages 部署（upload-pages-artifact / deploy-pages）需要这两项；
   # 只给 contents: read 时 OIDC 令牌与 Pages 环境都会拒绝。
   pages: write
@@ -215,6 +217,23 @@ jobs:
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: dist
+      # deploy-pages 只查询一次 artifact 列表；upload 刚结束时列表可能还没刷新，
+      # 会报 "No artifacts named github-pages were found"。这里先轮询到它出现。
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" \
+              --jq '.artifacts[].name' | grep -qx 'github-pages'; then
+              echo "Pages artifact is listed"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Pages artifact was not listed within 60s" >&2
+          exit 1
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
