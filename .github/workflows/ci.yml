@@ -116,6 +116,15 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # astro check / type-check 依赖 content:sync 生成的集合与 src/user/user-config.ts。
+      # 双仓模式下本仓只检出代码，内容在私有内容仓里；不显式提供内容源时
+      # content:sync 会去读 shirone.content.json 里本地开发用的 ../shirone-content，
+      # 在 runner 上不存在。需要在本仓 Secrets 配置 CONTENT_REPO_TOKEN。
+      - name: Materialize content
+        run: pnpm content:sync
+        env:
+          CONTENT_REPO_URL: https://x-access-token:${{ secrets.CONTENT_REPO_TOKEN }}@github.com/QuiXan/shirone-raw.git
+
       - name: Check Astro diagnostics
         run: pnpm exec astro check
 
@@ -210,6 +219,8 @@ jobs:
 
       - name: Build production site
         run: pnpm build
+        env:
+          CONTENT_REPO_URL: https://x-access-token:${{ secrets.CONTENT_REPO_TOKEN }}@github.com/QuiXan/shirone-raw.git
 
   comment-tests:
     name: Comment regression fixtures
@@ -243,6 +254,12 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # Playwright 的 webServer 直接运行 `astro dev`，不会自动同步内容。
+      - name: Materialize content
+        run: pnpm content:sync
+        env:
+          CONTENT_REPO_URL: https://x-access-token:${{ secrets.CONTENT_REPO_TOKEN }}@github.com/QuiXan/shirone-raw.git
 
       # Comments are off by default, so this run covers the zero-footprint cases.
       - name: Run comment, content, a11y and swup container regressions with comments disabled
@@ -345,6 +362,11 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Materialize content
+        run: pnpm content:sync
+        env:
+          CONTENT_REPO_URL: https://x-access-token:${{ secrets.CONTENT_REPO_TOKEN }}@github.com/QuiXan/shirone-raw.git
 
       - name: Run site browser regression shard
         run: bash scripts/ci/run-style-regressions.sh "${{ matrix.shard }}"
