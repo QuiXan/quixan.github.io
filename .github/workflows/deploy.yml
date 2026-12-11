@@ -1,15 +1,10 @@
-# 双仓部署示例：内容仓推送 -> 本仓库重新构建 -> 部署。
+# 双仓部署：内容仓推送 -> 本仓库重新构建 -> 部署到 GitHub Pages。
 #
-# 这个文件不会被 GitHub Actions 执行（扩展名不是 .yml），因为 Shirone 的使用者
-# 部署在不同平台上，仓库只提供通用的触发与构建部分。
+# 手动触发：Actions > Deploy > Run workflow；content_ref 留空即使用内容仓 main。
+# 首次启用需在 Settings > Pages 把 Source 设为 "GitHub Actions"。
 #
-# 启用方式：
-#   1. 复制为 .github/workflows/deploy.yml；
-#   2. 把 CONTENT_REPOSITORY 换成你的内容仓；
-#   3. 替换最后的「Deploy」一步为你的平台命令（文件末尾给了四种常见写法）；
-#   4. 在仓库 Settings > Secrets and variables > Actions 配置所需凭据。
-#
-# 前置条件见 docs/content-separation.md。
+# 内容仓：QuiXan/shirone-raw（私有，需 Secrets 里的 CONTENT_REPO_TOKEN）。
+# 主题仓：QuiXan/quixan.github.io。
 
 name: Deploy
 
