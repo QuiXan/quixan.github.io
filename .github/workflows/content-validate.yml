@@ -86,6 +86,15 @@ jobs:
         working-directory: theme
         run: pnpm install --frozen-lockfile --prefer-offline
 
+      # 先物化：content:validate 会对 config/*.yaml 做类型检查，而主题的
+      # src/types/animeConfig.ts 引用 ../data/anime.ts；干净 checkout 里 src/data
+      # 还没生成时这一步会报 TS2307。先 sync 再 validate。
+      - name: Materialize content
+        working-directory: theme
+        env:
+          CONTENT_DIR: ${{ github.workspace }}/content
+        run: pnpm content:sync
+
       # 第一关：目录结构、keep 冲突、写入构建期生成物路径等契约问题，
       # 外加 config/*.yaml 的类型校验（拼错的键、越界的枚举都会在这里失败）。
       - name: Validate content structure and config
@@ -94,14 +103,13 @@ jobs:
           CONTENT_DIR: ${{ github.workspace }}/content
         run: pnpm content:validate
 
-      # 第二关：物化后用 Astro 自己的 collection schema 校验 frontmatter。
+      # 第二关：用 Astro 自己的 collection schema 校验 frontmatter。
       - name: Validate frontmatter schemas
         working-directory: theme
         env:
           CONTENT_DIR: ${{ github.workspace }}/content
         run: |
           set -euo pipefail
-          pnpm content:sync
           pnpm exec astro sync
 
       - name: Summarize
